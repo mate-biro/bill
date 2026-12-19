@@ -56,6 +56,8 @@ input{font:inherit;width:100%;padding:10px;border-radius:10px;border:0;margin-to
   <button id="newFrame">Új frame (pont nélkül)</button>
 </div>
 
+<button class="big" id="camBtn">📷 Kamera (béta)</button>
+
 <details>
   <summary>Frame-ek</summary>
   <ol id="log"></ol>
@@ -72,6 +74,7 @@ input{font:inherit;width:100%;padding:10px;border-radius:10px;border:0;margin-to
   <div class="row"><button class="danger" id="reset">Teljes nullázás</button></div>
 </details>
 
+<script src="camera.js"></script>
 <script>
 const COLORS=['#f5c518','#1f5fd1','#d62828','#6a2c91','#f77f00','#1b8a3a','#7a1f1f','#111'];
 const PC=['var(--p0)','var(--p1)'];
@@ -144,6 +147,7 @@ $('n1').onchange=e=>{snap();S.p[1].name=e.target.value.trim()||'Játékos 2';com
 $('race').onchange=e=>{snap();S.raceTo=Math.max(1,+e.target.value||5);commit()};
 $('tStart').onclick=()=>{S.timerEnd=Date.now()+Math.max(1,+$('mins').value||120)*60000;commit()};
 $('tStop').onclick=()=>{S.timerEnd=null;commit()};
+$('camBtn').onclick=()=>{if(window.BillCamera)BillCamera.open();else alert('A kameramodul nem töltődött be.')};
 $('reset').onclick=()=>{if(confirm('Mindent nullázol?')){snap();const n=[S.p[0].name,S.p[1].name];S=fresh();S.p[0].name=n[0];S.p[1].name=n[1];commit()}};
 
 function tick(){

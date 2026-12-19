@@ -30,11 +30,20 @@
 - [x] Debug overlay kapcsoló: a canvasra rajzolt detekciók, maszk, állapotgép állapota.
 
 ### M1 – Asztal kalibrálása
-- [ ] A felhasználó rábök az asztal 4 belső sarkára (a mandinák belső élére). Ebből `getPerspectiveTransform` → `warpPerspective` felülnézeti téglalapra (2:1, pl. 800×400).
-- [ ] A 6 lyuk pozíciója a téglalapból adódik (4 sarok + 2 hosszanti oldalközép).
-- [ ] Posztószín mintázása a középről (HSV átlag és szórás), ebből posztómaszk.
-- [ ] Várható golyósugár pixelben: golyó 57,2 mm, és az asztal belső mérete beállítható (alapból 8 láb: 2235×1118 mm, mert ezen játszunk; beállítható).
-- [ ] A kalibráció mentése localStorage-be, „Újrakalibrálás” gomb.
+- [x] A felhasználó rábök az asztal 4 belső sarkára (a mandinák belső élére). Ebből `getPerspectiveTransform` → `warpPerspective` felülnézeti téglalapra (2:1, pl. 800×400).
+- [x] A 6 lyuk pozíciója a téglalapból adódik (4 sarok + 2 hosszanti oldalközép).
+- [x] Posztószín mintázása a középről (HSV átlag és szórás), ebből posztómaszk.
+- [x] Várható golyósugár pixelben: golyó 57,2 mm, és az asztal belső mérete beállítható (alapból 8 láb: 2235×1118 mm, mert ezen játszunk; beállítható).
+- [x] A kalibráció mentése localStorage-be, „Újrakalibrálás” gomb.
+
+**M1 megvalósítás (`calib.js`):** a kalibráció a kimerevített képen történik, nagyítóval. A pontok a kép körüli 25%-os sávba is kerülhetnek, ha a sarok kilóg. A sorrend körbejárás szerint rendeződik, a hosszú oldalt az összetartó élpárból tippeli, a „Forgat” gomb vált. A felülnézet 800 px széles, a képarány az asztalméretből jön. Lyukak indexe: 0,2,3,5 sarok, 1,4 középső; átlósan szemközti: `BillCamera.geo.oppositePocket(i)` (0↔3, 2↔5, 1↔4). A posztóminta HSV medián + MAD, a kalibráció forrásonként mentődik (élő kamera / adott fájl). Képkockánként, ha van OpenCV: `BillCamera.table` = `{top, hsv, feltMask, Hm, Hinv, pockets, ballR, …}`.
+
+**Tanulságok az első felvételekből (2026-12-19):**
+- Csak állványról készült felvétel használható. Kézből a kép mozog, és a kalibráció érvénytelen.
+- A rövid oldal felőli, álló képen a közeli sarkok kilógnak a képből, de a homográfia így is működik. Ha lehet, a telefon legyen magasabban és hátrébb.
+- Ferde nézetben a golyók a felülnézetben **elnyúlnak** a kamerától távolodó irányba, mert a homográfia csak az asztal síkjára pontos, a gömb teteje a sík fölött van. Az M2-nek ezt kezelnie kell: vagy az eredeti képen detektál, és csak a golyó talppontját vetíti át, vagy ellipszisre és a rövid tengelyre szűr.
+- A középső lyukak a felülnézetben kb. 30 px-re vannak a várt helytől (pontatlan sarkok és a széles látószögű objektív torzítása). A lyukhoz rendelésnél bőséges tűrés kell.
+- A MediaRecorderes WebM-nek nincs hossza (Infinity); a camera.js ezt kerülőúttal javítja.
 
 ### M2 – Golyódetektálás
 - [ ] A warpolt képen: nem-posztó maszk → morfológia → kontúrok, szűrés a várható sugár ±30%-ára. Alternatívaként vagy kiegészítésként `HoughCircles` a várható sugárra hangolva.

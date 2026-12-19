@@ -23,17 +23,17 @@
 ## Feladatlista
 
 ### M0 – Kamera és tesztkörnyezet
-- [ ] `getUserMedia` hátsó kamerával (`facingMode: 'environment'`), élőkép a kamera nézetben. A Pages HTTPS-e ehhez elég.
-- [ ] Wake lock a kameranézetben is.
-- [ ] Felvétel gomb (`MediaRecorder` → .webm letöltés), hogy valódi asztalról legyen tesztanyag.
-- [ ] Videófájl betöltése élőkép helyett (`<input type=file>` → `<video>`). Ugyanaz a pipeline fut rajta, mint a kamerán.
-- [ ] Debug overlay kapcsoló: a canvasra rajzolt detekciók, maszk, állapotgép állapota.
+- [x] `getUserMedia` hátsó kamerával (`facingMode: 'environment'`), élőkép a kamera nézetben. A Pages HTTPS-e ehhez elég.
+- [x] Wake lock a kameranézetben is.
+- [x] Felvétel gomb (`MediaRecorder` → .webm letöltés), hogy valódi asztalról legyen tesztanyag.
+- [x] Videófájl betöltése élőkép helyett (`<input type=file>` → `<video>`). Ugyanaz a pipeline fut rajta, mint a kamerán.
+- [x] Debug overlay kapcsoló: a canvasra rajzolt detekciók, maszk, állapotgép állapota.
 
 ### M1 – Asztal kalibrálása
 - [ ] A felhasználó rábök az asztal 4 belső sarkára (a mandinák belső élére). Ebből `getPerspectiveTransform` → `warpPerspective` felülnézeti téglalapra (2:1, pl. 800×400).
 - [ ] A 6 lyuk pozíciója a téglalapból adódik (4 sarok + 2 hosszanti oldalközép).
 - [ ] Posztószín mintázása a középről (HSV átlag és szórás), ebből posztómaszk.
-- [ ] Várható golyósugár pixelben: golyó 57,2 mm, és az asztal belső mérete beállítható (alapból 7 láb: 1981×991 mm, mert a kocsmák többségében ez van).
+- [ ] Várható golyósugár pixelben: golyó 57,2 mm, és az asztal belső mérete beállítható (alapból 8 láb: 2235×1118 mm, mert ezen játszunk; beállítható).
 - [ ] A kalibráció mentése localStorage-be, „Újrakalibrálás” gomb.
 
 ### M2 – Golyódetektálás
@@ -73,7 +73,14 @@
 - [ ] Teljesítmény: ha lassú, a feldolgozás menjen Web Workerbe (`OffscreenCanvas` vagy `ImageData` átadása).
 - [ ] Akku: a kameranézet tudjon „takarékos” módban futni (2–3 fps IDLE-ben, 10 fps MOVING-ban).
 
-## Nyitott kérdések (az M1 előtt tisztázni)
+## Döntések (2026-12-19)
+
+1. **8-as lyuk:** az utolsó saját golyó lyukával **átlósan szemközti** lyuk. Ha a kamera tudja, hová ment az utolsó saját golyó (M5), az app magától eldönti; ha nem, marad a mostani rákérdezés.
+2. **Asztal:** 8 láb, alapértelmezés 2235×1118 mm belső méret, beállításban átírható.
+3. **Rögzítés:** a telefon ferdén, oldalról látja az asztalt. Az M1 perspektíva-korrekciója ezt kezeli, de a távoli golyók kisebbek, ezért az M3 küszöbeit valódi felvételen kell hangolni, és a bizonytalan esetekre a „Teli vagy csíkos?” kérdés fontosabb lesz.
+4. **Felismerés szintje:** elég a teli/csíkos/8-as/dákó osztály. A számazonosítás kimarad, az M5 osztályszintű útja lesz az alap.
+
+## Nyitott kérdések (az M1 előtt tisztázni) – megválaszolva, lásd fent
 
 1. **A 8-as lyuk szabálya.** Pontosan melyik az „ellenkező” lyuk: a saját utolsó golyóddal szemközti (a hosszanti tengelyre tükrözve), átlósan szemközti, vagy bemondott lyuk? Ettől függ, hogy az app el tudja-e dönteni magától, hogy a 8-as jó helyre ment-e.
 2. **Asztalméret.** 7, 8 vagy 9 láb? (Csak a sugárbecsléshez kell, beállításként is megoldható.)
